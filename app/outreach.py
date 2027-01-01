@@ -136,7 +136,7 @@ Rules:
 - Never invent numbers, customers, names or results. Never say a subsidy is tax-free.
 - canteen "Unknown" means nobody knows: do not mention whether they have one. "Yes": respect it and offer lunch for the days or people it does not cover.
 - {opening} Never promise delivery to another town nearby. The menu changes weekly, not daily.
-- The sender is the {brand} team. Never claim another role, such as an HR colleague. "Unsere Mitarbeitenden" would be wrong: the customer's employees order.
+- The sender is the {brand} team. Never claim another role, such as an HR colleague or a managing director. Never say what other customers do, think or have. "Unsere Mitarbeitenden" would be wrong: the customer's employees order.
 - Do not ask what the data already answers. Do not tell a tax firm to ask a tax adviser.
 - Do not mention scores or data collection. "In your job ad" or "on your website" is fine.
 - No greeting and no signature: they are added later. The greeting ends with a comma, so German texts start in lower case unless the first word is a noun or "Sie". No placeholders.
@@ -161,7 +161,9 @@ def _signature(step: str, lang: str, brand: str) -> str:
 
 
 HELLO = re.compile(r"^\s*(guten (tag|morgen)|sehr geehrte\w*|hallo|hello|hi|dear)\b[^,\n]{0,60},\s*", re.I)
-ROLE = r"\b(als|as an?)\s+(hr|personal|office|finan|ceo|cfo|facility|einkauf)[\w-]*(\s(colleague|manager))?,?\s+(\w+\s+ich|i)\b"
+ROLE = r"\b(als|as(?: an?)?)\s+(hr|personal|office|finan|ceo|cfo|facility|einkauf|geschäftsführ|vorst[aä]nd|gründer|inhaber|managing|founder|owner)[\w-]*(\s(colleague|manager|director))?(\s(von|bei|der|des|of|at)\s[\w&. ]{1,30}?)?,?\s+(\w+\s+ich|i)\b"
+SELF = r"(?:^|[.?!:]\s|\n)\s*als\s+(?!nächst|erst|letzt)(?:(?!\bsie\b)[^.?!,;]){3,90}?\s\w+\s+ich\b"  # "Als <anything> ... möchte ich": the sender is the team, nobody else
+OTHERS = r"\b(viele|einige|mehrere|manche|die meisten)\s+(unserer|von unseren)\s+\w*(kund|unternehm|partner)|\b(many|some|most|several) of our (customers|clients)"  # nobody gave us facts about customers
 
 
 def check_draft(step: str, body: str, d: dict, c: dict) -> list[str]:
@@ -179,8 +181,10 @@ def check_draft(step: str, body: str, d: dict, c: dict) -> list[str]:
         issues.append("number without a source: " + ", ".join(extra[:3]))
     if re.search(brand["forbidden"], body, re.I):
         issues.append("claim that is not allowed")
-    if re.search(ROLE, body, re.I):
+    if re.search(ROLE, body, re.I) or re.search(SELF, body, re.I):
         issues.append("the sender claims a role that is not true")
+    if re.search(OTHERS, body, re.I):
+        issues.append("says something about other customers that no source supports")
     town = (d.get("city") or "").strip()
     if town and town != launch_city(d) and re.search(rf"{re.escape(town)}[^.?!]*(liefer|deliver)|(liefer|deliver)[^.?!]*{re.escape(town)}", body, re.I):
         issues.append(f"promises delivery to {town}, which is not confirmed")

@@ -86,7 +86,8 @@ def test_edit_reject_rewrite(api, companies):
 @pytest.mark.parametrize("text,problem", [
     ("Wir haben 5.000 zufriedene Kunden.", "number without a source"), ("Das ist steuerfrei.", "not allowed"), ("Hallo [Name]", "placeholder"),
     ("Sie haben keine Kantine.", "nobody knows"), ("", "empty"), ("Als HR-Kollege interessiere ich mich für Benefits.", "role that is not true"),
-    ("Unsere Mitarbeitenden bestellen einzeln.", "our employees"), ("Frage 1: Wie viele? Frage 2: Wann?", None), ("Als Finanzleiter schätzen Sie Planbarkeit.", None), ("Mahlzeiten kosten 7,90 bis 10,40 Euro.", None)])
+    ("Unsere Mitarbeitenden bestellen einzeln.", "our employees"), ("Als Geschäftsführer interessiere ich mich für Ansätze.", "role that is not true"), ("Als Geschäftsführer von Bella&Bona interessiere ich mich für Sie.", "role that is not true"), ("As managing director, I care about culture.", "role that is not true"),
+    ("Viele unserer Kunden betreiben bereits eine Kantine.", "other customers"), ("Als Geschäftsführer schätzen Sie kurze Wege.", None), ("Sie wachsen. Als Ansprechpartnerin für Benefits in Nürnberg wollte ich mich kurz vernetzen.", "role that is not true"), ("Als Nächstes möchte ich Ihnen den Rechner zeigen.", None), ("Als Arbeitgeber wachsen Sie, deshalb schreibe ich Ihnen.", None), ("Mehr als 300 Unternehmen nutzen unser Konzept.", None), ("Frage 1: Wie viele? Frage 2: Wann?", None), ("Als Finanzleiter schätzen Sie Planbarkeit.", None), ("Mahlzeiten kosten 7,90 bis 10,40 Euro.", None)])
 def test_draft_checks(text, problem):
     issues = outreach.check_draft("email_1", text, crm.TEST_COMPANIES[0], outreach.conf())
     assert (problem is None and not issues) or any(problem in i for i in issues)
