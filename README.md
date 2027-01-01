@@ -1,5 +1,8 @@
 # Growth engine for a new city: map, outreach and ads in one app
 
+**Live version: https://app-production-a80e296d.up.railway.app**
+It asks for a login: type any user name and the shared password, which you get from the project owner.
+
     BUILD 1 map of ranked companies --signals--> BUILD 2 channels, drafts, practice call, CRM
             |                                          ^ "Ads that fit" and outreach sit side by side at each company
             +--target groups with counts--> BUILD 3 ads in rounds --results--> next round from the winners
@@ -9,7 +12,17 @@ One app, one database, one brand file (`outreach.yaml`: facts, allowed numbers, 
 Type a city. The engine finds companies in OpenStreetMap, Wikidata and current job ads, reads their websites,
 checks them against the LEI register, ranks them twice and shows the best 50 on an OpenStreetMap map.
 
-## Start (Mac)
+## Try the live version
+
+1. Open the link above and log in.
+2. Type a city and wait for the map. A new city takes a minute or two; one that was searched recently opens at once.
+3. Click a company to see its facts, choose channels and get drafts. "Start simulated call" lets you play the prospect by voice, "Practise by typing" does the same in text.
+4. Open "Create ads" for ads that fit the map, and "Open CRM" for all contacts.
+
+All testers share one workspace: everyone can see, change and delete all entries. Please do not enter details of real people.
+AI answers can be slow or fall back to simpler texts when Gemini is busy.
+
+## Start on your own computer (Mac)
 
     cd "lead-engine"
     bash run.sh
@@ -89,7 +102,7 @@ Looking at a company does not save it. It enters the CRM when you write drafts o
 - **Voice call:** Gemini Live (`gemini-3.8-live`) in the browser. The agent can only book listed slots. If voice is not available, the same
   agent works by typing. Recordings are saved in `data/recordings/`. On Gemini's free tier Google may use the content, so do not use real people.
 - **Test companies** are invented and marked "Test". Add them on the CRM page. Real companies come from the map.
-- Names of contacts are not sent to the AI: the greeting is added on this computer.
+- Names of contacts are not sent to the AI: the greeting is added by the app itself.
 - Texts, facts, personas and the voice are set in `outreach.yaml`. `SHEET_WEBHOOK_URL` in `.env` mirrors the CRM to your own Google Sheet.
 
 Files: `app/outreach.py` channels, drafts, workflow · `app/call.py` voice agent · `app/crm.py` CRM · `app/crm_api.py` web API · `static/outreach.js` channels, drafts and call on both pages · `static/crm.*` CRM page
@@ -132,17 +145,47 @@ To put it online, open the page "Inbound" and follow the six steps. To test with
 
 The link and the secret of the script are stored in `data/lunch_check.json`. Do not share that file. This is a prototype: before real use it needs Bella&Bona's own domain, imprint and privacy notice.
 
+## Put it online
+
+The live version runs on Railway: this app, Postgres, Redis and one disk mounted at `/storage`. It has its own data, separate from any local copy.
+`Dockerfile` builds the app and `start-online.sh` starts it. To publish a change (needs the Railway CLI and access to the project):
+
+    railway up --service app
+
+| Variable | Use |
+|---|---|
+| `APP_PASSWORD` | Shared password for all visitors. The app does not start online without it. |
+| `DATABASE_URL`, `REDIS_URL` | Postgres and Redis (required) |
+| `STORAGE_DIR` | Where the disk is mounted, `/storage` by default |
+| `GEMINI_API_KEY`, `GROQ_API_KEY` | AI features (optional) |
+| `CONTACT_EMAIL` | Identifies the app to OpenStreetMap and Wikidata |
+
+Set them in Railway, never in the code. `app/gate.py` checks the password for every page, the API and the calls; on your own computer it is off
+while `APP_PASSWORD` is empty. Run only one copy of the app, because searches and ad rounds run inside it.
+
+## Tests
+
+With Docker running:
+
+    docker compose up -d --wait
+    .venv/bin/pip install pytest
+    .venv/bin/python -m pytest -q
+
+The tests use a simulated internet, their own database (`leads_test`) and Redis db 9. Without Docker, point `TEST_ADMIN_URL` (Postgres) and
+`TEST_REDIS_URL` at your own servers. `bash run.sh` creates `.venv` on its first start.
+
 ## Where data is stored
 
 - **Postgres:** `searches`, `companies` (the ranked 50), and the LangGraph checkpoints that let a stopped search continue.
 - **Redis:** map tiles (30 days), city and address lookups, source data, website text, AI answers.
+- **Files:** call recordings and the Lunch-Check settings in `data/`, finished ads in `creatives/`. Online, both folders are on the Railway disk.
 
 ## Files
 
 `app/graph.py` LangGraph workflow · `app/sources.py` OpenStreetMap and Wikidata · `app/jobs.py` job ads · `app/register.py` LEI register ·
 `app/website.py` website reader ·
 `app/scoring.py` filter and score · `app/recheck.py` fact and AI text checks · `app/steps.py` live view · `app/llm.py` AI rerank with fallback · `app/store.py` Postgres · `app/cache.py` Redis ·
-`app/main.py` web API and tile cache · `static/` map page · `tests/` tests with a simulated internet
+`app/main.py` web API and tile cache · `app/gate.py` password for the online version · `static/` map page · `tests/` tests with a simulated internet
 
 ## Limits to know
 
