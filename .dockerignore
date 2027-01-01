@@ -1,0 +1,10 @@
+.env
+.env.*
+.git
+.venv
+.vscode
+**/__pycache__
+*.log
+data
+creatives
+tests

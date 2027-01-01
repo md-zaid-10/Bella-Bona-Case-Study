@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import ads, ads_api, cache, crm, crm_api, graph, leads, sources, steps, store
+from . import ads, ads_api, cache, crm, crm_api, gate, graph, leads, sources, steps, store
 from .config import ROOT, cfg
 from .net import client
 
@@ -35,6 +35,7 @@ async def lifespan(_):
 
 
 app = FastAPI(title="Lead engine", lifespan=lifespan)
+app.add_middleware(gate.Gate)
 app.include_router(crm_api.router)
 app.include_router(ads_api.router)
 app.include_router(leads.router)
