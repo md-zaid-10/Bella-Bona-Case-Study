@@ -1,0 +1,75 @@
+# Everything you may want to change live is in this file. No code changes needed.
+country_codes: de          # Nominatim country filter; use "de,at,ch" for all of DACH
+radius_km: 15              # search radius around the city centre
+max_radius_km: 30          # widened automatically if a city has too few companies
+top_n: 50                  # companies on the map
+website_threads: 24        # different company websites read at the same time
+ai_pool: 60                # best companies the AI ranks, 10 per call
+ai_max_seconds: 60         # the AI ranking stops after this; companies it missed keep their rule score
+ai_weight: 0.6             # final score = 60% AI fit score + 40% rule score; 0 = rules only
+pool_size: 70              # companies researched before the final rerank
+batch_size: 40             # companies researched per graph step
+max_batches: 4             # safety limit
+reuse_days: 7              # a finished search is reused from Postgres for this long
+
+scoring:                   # maximum points per factor (sum = 100)
+  size: 25
+  signals: 30              # sum of the signal points below, at most this many
+  industry: 20
+  canteen: 15
+  reliability: 10          # how many independent sources confirm the company
+
+signal_points:             # stronger evidence counts more
+  job_ad_office_hr: 15     # a current job ad for office management, HR, reception or facilities
+  many_open_jobs: 12       # see jobs.many_open_jobs
+  new_site: 15
+  benefits: 8
+  hiring_office_hr: 8      # only a mention on the website
+  growing: 5               # the company says so itself
+
+jobs:                      # job ads of the Bundesagentur für Arbeit
+  max_age_days: 90
+  many_open_jobs: 5        # this many current office jobs near the city count as growth
+  signal_queries: [Office Manager, Assistenz der Geschäftsführung, Personalreferent, HR Manager, Facility Manager, Empfang]
+  signal_title: 'office.?manag|assisten[zt].*(gesch|vorstand)|teamassisten|empfang|feelgood|people|\bhr\b|personalrefer|personalleit|personalsach|human resources|facility.?manag|workplace'
+  discovery_queries: [Softwareentwickler, Controller, Projektmanager, Consultant, Marketing Manager, Sachbearbeiter, Vertriebsinnendienst, Steuerfachangestellte, Ingenieur, Produktmanager, Data, Buchhalter]
+
+min_employees: 50          # companies KNOWN to be smaller are dropped
+likely_canteen_from: 2000  # unknown canteen + this many staff = "likely has one"
+
+# First match wins. Words are matched against OSM type, Wikidata industry and name.
+target_industries:
+  Tech: [software, "it", informationstechnologie, webentwickl, telecommunication, telekommunikation, digital, "e-commerce", elektronischer handel]
+  Finance: [insurance, versicher, bank, financial, finanz, leasing, direktbank]
+  Professional services: [consulting, beratung, lawyer, tax_advisor, accountant, wirtschaftsprüf, engineer, ingenieur, marktforschung, architect, personaldienst, employment_agency]
+  Media: [verlag, publisher, newspaper, advertising_agency, medien, hörfunk, druckindustrie, vermarktung]
+  Pharma: [pharma, medizintechnik, biotech]
+  Industrial: [works, maschinenbau, automatisierung, elektronik, elektrotechnik, metall, automobil, anlagenbau, industrie, herstellung, optik, energieversorgung, schreibware, logistics, logistik]
+
+exclude_name: 'lehrstuhl|professur|\bchair\b|^institut|-institut\b|fraunhofer|max-planck|helmholtz|forschungsprofessur|museum|sammlung|generalvertretung|hauptvertretung|versicherungsagentur|allianz agentur|\bklinik|krankenhaus|hochschule|universit|theater|comödie|jagdschule|fahrschule|kindergarten|opera\b|\bverein\b|e\. ?v\.$|galerie|wiki|gewerbepark|gewerbegebiet|gewerbehof|industriepark|business ?park|technologiepark|\bpark$|center$|campus|zeitarbeit|personaldienst|personalservice|personalvermitt|personalmanagement|personalberatung|recruiting|randstad|adecco|manpower|\bhays\b|tempton|persona service|\bdis ag|amadeus fire|ferchau|brunel|akkodis|gi group|piening|orizon|expertum|\bstaff|timepartner|headhunt|^stadt |landkreis|landratsamt|^bezirk|freistaat|bundesa[mng]|bundeswehr|ministerium|finanzamt|polizei|schule|kinder|\bkita|pflege|senioren|diakoni|caritas|lebenshilfe|rotes kreuz|\bawo\b|arbeiterwohlfahrt|johanniter|malteser|kirche|restaurant|hotel(?!\.de)|gastro|catering|bäckerei|metzgerei|supermarkt|edeka|\brewe\b|\baldi\b|\blidl\b|\bnetto\b|aramark|sodexo|compass group|bella ?& ?bona|\be\.? ?k\.?$|\binh\.|arztpraxis|zahnarzt|apotheke|physio|gebäudereinigung|reinigungsdienst|sicherheitsdienst'
+# Only for companies without a Wikidata entry: small agents and one-person offices, not the head offices.
+exclude_small: 'generalagentur|versicherungsmakler|versicherungsb[uü]ro|^(gothaer|barmenia|ergo|huk|debeka|lvm|provinzial|signal iduna|arag|axa|allianz|devk|vgh|zurich|generali|württembergische)\b|servicezentrum|^architekt(in)? |^rechtsanw[aä]lt(in)? |rechtsanwaltskanzlei|steuerberaterin\b'
+exclude_domains: [vertretung.allianz.de, arag-partner.de, axa-betreuer.de, devk.de, vkb.de, allfinanz.ag, continentale.de, fau.de, fau.eu, th-nuernberg.de, arbeitsagentur.de, sbk.org, facebook.com, instagram.com, google.com, wikipedia.org]
+exclude_office: [government, association, religion, university, educational_institution, political_party, union, ngo, charity, diplomatic, parish, physician, therapist, healer, foundation, club, coworking, notary, nursing_service, administrative, private_investigator, lost_property, podologen, estate_agent, travel_agent]
+
+sources:
+  nominatim: https://nominatim.openstreetmap.org/search
+  overpass: [https://overpass-api.de/api/interpreter, https://overpass.private.coffee/api/interpreter]
+  wikidata: https://query.wikidata.org/sparql
+  jobs: https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc
+  gleif: https://api.gleif.org/api/v1/lei-records
+  tiles: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+
+cache_days: {tiles: 30, geocode: 60, overpass: 7, wikidata: 7, website: 7, jobs: 1, register: 60, llm: 30}
+
+# Tried in order; the next one is used when a provider fails or hits its limit.
+# Without any key the engine still works, using rule-based ranking and descriptions.
+llm:
+  - {name: groq, base_url: "https://api.groq.com/openai/v1", key_env: GROQ_API_KEY, model: "openai/gpt-oss-120b"}
+  # Flash-Lite first: much faster, and good enough for scoring. Each model has its own free limit.
+  # backup: true = ranks only when the others fail. Gemini 3.6 Flash often needs more than 25 seconds. It still writes the drafts.
+  - {name: gemini-lite, base_url: "https://generativelanguage.googleapis.com/v1beta/openai", key_env: GEMINI_API_KEY, model: "gemini-3.1-flash-lite"}
+  - {name: gemini-lite-2, base_url: "https://generativelanguage.googleapis.com/v1beta/openai", key_env: GEMINI_API_KEY, model: "gemini-3.5-flash-lite"}
+  - {name: gemini-flash, base_url: "https://generativelanguage.googleapis.com/v1beta/openai", key_env: GEMINI_API_KEY, model: "gemini-3.6-flash", backup: true}
+  # A second strong writer for ads and outreach. Not used for ranking, where speed matters more.
+  - {name: gemini-flash-new, base_url: "https://generativelanguage.googleapis.com/v1beta/openai", key_env: GEMINI_API_KEY, model: "gemini-3.8-flash", writing_only: true}

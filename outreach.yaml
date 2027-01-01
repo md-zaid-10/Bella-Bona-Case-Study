@@ -1,0 +1,27 @@
+# Build 2: outreach. Everything stays a draft or a simulation; there is no code that sends or dials.
+language: de                 # language of the drafts (de or en); can be changed per company on the page
+launch_city: Nürnberg        # used when a company does not come from a map search; otherwise the city of the map counts
+served: [München, Berlin, Köln, Düsseldorf, Dortmund, Essen, Duisburg, Bochum, Bonn, Münster, Wuppertal, Bielefeld]   # already supplied (Munich, Berlin, NRW): please check this list
+brand:
+  name: "Bella&Bona"
+  facts:                     # the only things drafts and the voice agent may say about the company
+    - The customer's employees order individually from a rotating weekly menu of about 25 dishes
+    - Meals cost 7.90 to 10.40 euros; companies can subsidise them
+    - Fresh meals are delivered to the office in reusable packaging
+    - More than 300 companies in Munich, Berlin and NRW are supplied
+    - A free team tasting is possible
+    - From 1 January 2027 a lunch subsidy of up to 7.80 euros per working day can be taxed at the low official meal value; each company should check its case with its tax adviser
+  allowed_numbers: ["7,90", "7.90", "10,40", "10.40", "25", "300", "7,80", "7.80", "4,70", "4.70", "3,10", "3.10", "2027", "15", "30", "1"]
+  forbidden: 'garantier|guarantee|kunden sagen|customers say|testimonial|bewertung(en)? von|\d ?% (mehr|weniger|more|less)|steuerfrei|tax[- ]free'
+personas:
+  office_manager: {label: Office Manager, titles: [office, empfang, assistenz, feelgood], cares: "convenience, reliability, less admin", angle: "one supplier, one invoice, no lunch list to manage"}
+  hr: {label: HR / People & Culture, titles: [hr, personal, people, human, recruiting], cares: "benefits, retention, employer branding", angle: "a benefit people notice every working day"}
+  workplace: {label: Workplace / Facility, titles: [facility, workplace, standort, gebäude], cares: "operational efficiency, reliable service", angle: "a lunch service without running a kitchen"}
+  finance: {label: CFO / Finance, titles: [cfo, finanz, finance, kaufm, controlling], cares: "budget control, predictable cost", angle: "a fixed subsidy per meal, paid only when a meal is ordered"}
+  ceo: {label: CEO / Managing Director, titles: [geschäftsführ, ceo, vorstand, managing, inhaber, partner], cares: "culture, employee satisfaction", angle: "a reason to eat together on office days"}
+  procurement: {label: Procurement, titles: [einkauf, procurement, purchasing], cares: "price, supplier reliability, contract terms", angle: "a clear price per meal and one accountable supplier"}
+writers: [gemini-flash, groq, gemini-lite, gemini-lite-2]   # models for drafts, best first
+call:
+  model: gemini-3.8-live
+  voice: Kore
+  max_minutes: 8

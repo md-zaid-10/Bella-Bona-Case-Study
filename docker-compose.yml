@@ -1,0 +1,15 @@
+name: lead-engine
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: {POSTGRES_USER: lead, POSTGRES_PASSWORD: lead, POSTGRES_DB: leads}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U lead -d leads"], interval: 2s, retries: 30}
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru --save 300 1
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 30}
+volumes: {pgdata: {}, redisdata: {}}

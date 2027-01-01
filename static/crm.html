@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%238e2157'/><circle cx='16' cy='16' r='8' fill='white'/></svg>">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="crm.css">
+</head>
+<body class="crm">
+<aside class="glass side">
+  <nav class="pages" aria-label="Pages"><a id="back" href="./">← Map</a><a href="ads.html">Ads</a><a href="crm.html" aria-current="page">CRM</a><a href="lunch-check-setup.html">Inbound</a></nav>
+  <h1>Turn leads into conversations</h1>
+  <p class="safe">Nothing on this page sends a message or dials a number.</p>
+  <ul id="companies"></ul>
+  <div id="empty" class="hint" hidden>No companies yet. Start with the test companies, or click a company on the map and choose how to reach it.</div>
+  <div class="adders">
+    <button id="addtest" type="button">Add test companies</button>
+    <button id="addmap" type="button">Add from a map search</button>
+  </div>
+  <form id="picker" class="pickmap" hidden>
+    <label>Search <select id="searches"></select></label>
+    <div id="candidates"></div>
+    <button type="submit" class="main">Add selected</button>
+  </form>
+  <a class="quiet csv" href="api/crm/export.csv">Download CRM as CSV</a>
+</aside>
+<main id="work"><p id="pick-first" class="glass blank">Choose a company on the left.</p></main>
+<div id="toast" role="status" hidden></div>
+<script src="outreach.js"></script><script src="crm.js"></script>
+</body>
+</html>

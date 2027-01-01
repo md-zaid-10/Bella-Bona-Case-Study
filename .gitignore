@@ -1,0 +1,7 @@
+*.log
+.env
+.venv/
+__pycache__/
+run.log
+data/
+creatives/

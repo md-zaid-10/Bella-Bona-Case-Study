@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lunch leads map</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%238e2157'/><circle cx='16' cy='16' r='8' fill='white'/></svg>">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="crm.css">
+</head>
+<body>
+<aside class="panel glass" id="panel">
+  <header>
+    <h1>Who should we feed next?</h1>
+    <form id="search">
+      <label class="sr" for="city">City</label>
+      <input id="city" name="city" placeholder="City, e.g. Nürnberg" autocomplete="off" required minlength="2" maxlength="80">
+      <button type="submit">Find companies</button>
+    </form>
+    <div id="choices" class="choices" hidden></div>
+    <div id="recent" class="recent" hidden></div>
+  </header>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <section id="results" hidden>
+    <div class="picker">
+      <label for="pick">Go to a company</label>
+      <select id="pick"></select>
+    </div>
+    <div class="listhead">
+      <h2 id="count"></h2>
+      <div><button id="refresh" class="quiet" type="button">Search again</button><a id="csv" class="quiet" download>Download CSV</a></div>
+    </div>
+  <div class="legend">
+    <span><i class="high"></i>70+ strong fit</span><span><i class="medium"></i>45–69 worth a look</span><span><i class="low"></i>under 45</span>
+  </div>
+    <ol id="list"></ol>
+    <p id="stats" class="stats"></p>
+  </section>
+</aside>
+<main>
+  <div id="map" aria-label="Map of the ranked companies"></div>
+  <details id="workflow" class="workflow glass" hidden>
+    <summary>
+      <span id="wftitle"></span><span id="wftime"></span>
+      <span id="segments" role="progressbar" aria-label="Search progress" aria-valuemin="0" aria-valuemax="100"></span>
+      <span id="wfnow"></span>
+    </summary>
+    <ol id="steps"></ol>
+  </details>
+  <div class="mapbar"><a href="ads.html">Create ads</a><a href="crm.html">Open CRM</a><button id="showall" type="button" hidden>Show all companies</button></div>
+</main>
+<aside class="company glass" id="company" aria-label="Company" hidden></aside>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/leaflet.js"></script><script src="outreach.js"></script><script src="app.js"></script>
+</body>
+</html>

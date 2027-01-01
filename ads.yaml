@@ -1,0 +1,252 @@
+# Build 3: creative engine. Edits apply to the next ads you create.
+# The system prompt for the writer is in prompts/creative_system_prompt.md. Facts and allowed numbers come from outreach.yaml.
+options: {default: 4, max: 5}  # ads per round on the page; the user picks the number
+media:                        # what "images, videos or both" means, in this order
+  image: [static, carousel, static, carousel, static]
+  video: [video]
+  both: [static, video, carousel, video, static]
+batch: {static: 12, carousel: 8, video: 7, audio: 3}   # the batch of 30
+explore_share: 0.3            # part of a winner batch that still tries something else
+min_impressions: 4800         # views per ad before a click rate of 0.5% can be told from 1%
+writers: [gemini-flash-new, gemini-flash, groq, gemini-lite-2, gemini-lite]
+voice: {models: [gemini-3.8-flash-lite-tts, gemini-3.8-flash-tts, gemini-3.1-flash-tts-preview], name: Kore}
+formats:
+  static: Image
+  carousel: Carousel
+  video: Short video
+  audio: Audio story
+limits: {headline: 44, sub: 100, cta: 26, slide: 75, voice: 330, caption: 420}
+buttons: [Team-Tasting anfragen, Zuschuss berechnen]   # the AI may only use these: first one by default, second one for the subsidy
+other_brands: whatsapp|instagram|lieferando|wolt|uber ?eats|microsoft|slack|zoom|mcdonald|post-?its?\b
+slop: 'game.?changer|unlock|next.?gen|revolution|seamless|nahtlos|einzigartig|next level|nächste level|innovativ|ganzheitlich|maßgeschneidert'
+home_city: Nürnberg           # the example texts speak about this city; for other cities the name is replaced
+# What the map knows about a company -> the ad that fits its situation. Checked from top to bottom.
+segments:
+  - {signal: job_ad_office_hr, angle: job_ad, persona: hr, because: are hiring for an office or HR role}
+  - {signal: new_site, angle: canteen, persona: workplace, because: have a new or larger site}
+  - {signal: many_open_jobs, angle: calendar, persona: hr, because: have many open office jobs}
+  - {signal: benefits, angle: subsidy, persona: finance, because: already advertise employee benefits}
+  - {signal: hiring_office_hr, angle: list, persona: office_manager, because: mention office or HR hiring on their website}
+  - {signal: growing, angle: five_tastes, persona: hr, because: say that they are growing}
+  - {signal: large, angle: five_tastes, persona: hr, because: have 250 employees or more}
+  - {signal: small, angle: debate, persona: office_manager, because: have fewer than 250 employees}
+  - {signal: unknown_size, angle: weggla, persona: ceo, because: are local offices without public headcount}
+  - {signal: unknown_size, angle: receipt, persona: ceo, because: are local offices without public headcount}   # where the local joke does not fit
+angles:
+  debate:
+    label: The daily debate
+    kind: pain-led
+    hook_type: eavesdropping
+    persona: office_manager
+    colors: ["#E8573C", "#14231E", "#DCEB6E", "#14231E", "#FAF7EE"]
+    scene: "A group chat shortly before noon in which a team fails to agree on lunch. It ends where it began. No names."
+    rows: {n: 6, a: 0, b: 24, spec: "6 short chat messages ['', message]; the last one is the punchline, max 13 characters"}
+    hooks: ["11:47 Uhr. Die Debatte beginnt.", "Wer entscheidet heute das Mittagessen?", "Sechs Nachrichten. Ein Döner."]
+    example:
+      sub: Bald bestellt jeder einzeln, geliefert wird gemeinsam.
+      cta: Team-Tasting anfragen
+      rows: [["", "Wo essen wir heute?"], ["", "Döner?"], ["", "Schon wieder?"], ["", "Hab Lust auf Curry."], ["", "Bin noch im Call."], ["", "Also Döner."]]
+      slides: ["Sechs Leute, sechs Ideen, eine Mittagspause.", "Jeder bestellt selbst. Alles kommt zusammen."]
+      voice: "Wo essen wir heute? Döner? Schon wieder? Hab Lust auf Curry. Bin noch im Call. Also Döner. Bald geht das einfacher. Jeder bestellt einzeln, geliefert wird gemeinsam. Bella und Bona. Bald in Nürnberg."
+      caption: "Jeden Mittag dieselbe Frage. Bella&Bona startet bald in Nürnberg: Alle bestellen einzeln aus einem wöchentlich wechselnden Menü, geliefert wird gemeinsam ins Büro. Zum Kennenlernen gibt es ein kostenloses Team-Tasting."
+      gist: A lunch chat that goes nowhere and ends with the usual kebab.
+      hypothesis: The chat is recognised before the brand is, and the last bubble is the joke.
+  subsidy:
+    label: New on the menu, 7,80 €
+    kind: proof-led
+    hook_type: news
+    persona: finance
+    colors: ["#DCEB6E", "#14231E", "#FFFFFF", "#14231E", "#FAF7EE"]
+    scene: "A plate served with the amount 'bis zu 7,80 €' on it: the possible lunch subsidy per working day since 1 January 2027. The plate and the small print are fixed. Write a headline that leads to the number like a menu would."
+    rows: {n: 0, a: 0, b: 0, spec: "empty list, the plate is fixed"}
+    hooks: ["Neu auf der Karte:", "Seit Januar serviert:", "Heute auf dem Teller:"]
+    example:
+      sub: Essenszuschuss pro Arbeitstag, steuerlich begünstigt. Seit 1. Januar 2027.
+      cta: Zuschuss berechnen
+      rows: []
+      slides: ["4,70 € Sachbezugswert plus 3,10 €: höchstens 7,80 € pro Arbeitstag.", "Ihr Unternehmen entscheidet, wie viel es dazugibt."]
+      voice: "Neu auf der Karte. Bis zu sieben Euro achtzig Essenszuschuss pro Arbeitstag. Steuerlich begünstigt, seit dem ersten Januar. Die Voraussetzungen klären Sie mit Ihrer Steuerberatung. Bella und Bona. Bald in Nürnberg."
+      caption: "Seit dem 1. Januar 2027 kann ein Essenszuschuss bis zu 7,80 € pro Arbeitstag betragen (4,70 € Sachbezugswert plus 3,10 €) und steuerlich begünstigt sein. Ob das bei Ihnen passt, klärt Ihre Steuerberatung."
+      gist: The new 2027 meal subsidy, served on a plate like a dish.
+      hypothesis: The amount is new this year, so it is news and not a sales line.
+  five_tastes:
+    label: Five tastes, one delivery
+    kind: mechanism-led
+    hook_type: appetite
+    persona: hr
+    colors: ["#17392F", "#FAF7EE", "#DCEB6E", "#DCEB6E", "#14231E"]
+    scene: "Five different lunch bowls from above on one tray: salad, curry, pasta, falafel, salmon. Everyone chooses alone, everything arrives together."
+    rows: {n: 0, a: 0, b: 0, spec: "empty list, the picture has no text"}
+    hooks: ["Fünf Geschmäcker. Eine Lieferung.", "Einer will Curry. Vier nicht.", "Allein bestellt. Zusammen gegessen."]
+    example:
+      sub: Alle wählen selbst aus rund 25 Gerichten pro Woche.
+      cta: Team-Tasting anfragen
+      rows: []
+      slides: ["Curry, Pasta oder Salat? Ja.", "Einzeln bestellt, gemeinsam geliefert, in Mehrweg verpackt."]
+      voice: "Salat. Curry. Pasta. Falafel. Lachs. Fünf Geschmäcker, eine Lieferung. Alle wählen selbst, alles kommt zusammen. Bella und Bona. Bald in Nürnberg."
+      caption: "Curry, Pasta oder Salat? Ja. Bei Bella&Bona bestellt jeder einzeln, und alles kommt zusammen ins Büro, in Mehrweg verpackt. Bald auch in Nürnberg. Zum Kennenlernen gibt es ein kostenloses Team-Tasting."
+      gist: Five very different bowls that arrive as one delivery.
+      hypothesis: One picture explains how the product works.
+  canteen:
+    label: The canteen that was never built
+    kind: contrast
+    hook_type: absurd character
+    persona: ceo
+    colors: ["#2A6F58", "#FAF7EE", "#DCEB6E", "#E8573C", "#14231E"]
+    scene: "An out-of-office reply written by the canteen the company never built. Dry, polite, slightly offended."
+    rows: {n: 2, a: 0, b: 85, spec: "2 sentences ['', text]: first the excuse of the canteen, then who helps instead ('bald Bella&Bona')"}
+    hooks: ["Ihre Kantine ist leider nicht im Haus.", "Die Kantine, die nie gebaut wurde.", "Automatische Antwort von Ihrer Kantine."]
+    example:
+      sub: Rund 25 Gerichte pro Woche. Jeder bestellt einzeln, geliefert ins Büro.
+      cta: Team-Tasting anfragen
+      rows: [["", "Ich bin derzeit nicht im Haus. Genau genommen wurde ich nie gebaut."], ["", "In dringenden Fällen (täglich gegen 12) hilft Ihnen bald Bella&Bona."]]
+      slides: ["Kein Platz, keine Küche, kein Koch. Nur Hunger, täglich gegen 12.", "Das Mittagessen kann auch ohne Kantine ins Büro kommen."]
+      voice: "Guten Tag, Sie haben Ihre Kantine erreicht. Ich bin derzeit nicht im Haus. Genau genommen wurde ich nie gebaut. In dringenden Fällen, also täglich gegen zwölf, hilft Ihnen bald Bella und Bona."
+      caption: "Keine Kantine? Kein Umbau nötig. Bella&Bona startet bald in Nürnberg und bringt frisches Mittagessen ins Büro, in Mehrweg verpackt. Zum Kennenlernen gibt es eine kostenlose Verkostung für Ihr Team."
+      gist: A polite out-of-office reply from a canteen that does not exist.
+      hypothesis: An unusual sender makes people read the second line.
+  receipt:
+    label: Receipt for a lunch break
+    kind: pain-led
+    hook_type: absurd maths
+    persona: ceo
+    colors: ["#F2B8CF", "#14231E", "#E8573C", "#14231E", "#FAF7EE"]
+    scene: "A till receipt for a lunch break, with minutes instead of money. Eating is the smallest item. Clearly an invented example; the label and the total are added by the program."
+    rows: {n: 5, a: 20, b: 6, spec: "5 lines [what, minutes such as '12 Min']; the last one is 'Essen' with few minutes"}
+    hooks: ["Eine Mittagspause, bitte. Mit Beleg.", "Der kleinste Posten: Essen.", "Was eine Mittagspause wirklich enthält."]
+    example:
+      sub: Das Essen kann auch zu Ihnen kommen.
+      cta: Team-Tasting anfragen
+      rows: [["Jacke suchen", "3 Min"], ["Hinlaufen", "11 Min"], ["Anstehen", "14 Min"], ["Zurücklaufen", "11 Min"], ["Essen", "9 Min"]]
+      slides: ["Laufen, anstehen, zurücklaufen. Und irgendwann essen.", "Kürzer ist der Weg vom Schreibtisch zum Esstisch."]
+      voice: "Ihr Beleg. Jacke suchen. Hinlaufen. Anstehen. Zurücklaufen. Essen. Der kleinste Posten. Das Essen kann auch zu Ihnen kommen. Bella und Bona. Bald in Nürnberg."
+      caption: "Ein erfundener Beleg, aber vielleicht kommt er Ihnen bekannt vor. Bella&Bona liefert bald auch in Nürnberg frisches Mittagessen direkt ins Büro."
+      gist: A receipt that lists the minutes of a lunch break; eating is the smallest item.
+      hypothesis: A familiar object with the wrong unit makes people look twice.
+  fridge:
+    label: Notes on the office fridge
+    kind: pain-led
+    hook_type: office drama
+    persona: workplace
+    colors: ["#8EC9C2", "#14231E", "#FFE27A", "#14231E", "#FAF7EE"]
+    scene: "Three sticky notes on the shared office fridge, each more desperate than the one before. Funny, never disgusting."
+    rows: {n: 3, a: 0, b: 42, spec: "3 notes ['', text], escalating"}
+    hooks: ["Neues vom Bürokühlschrank.", "Drei Zettel. Ein Joghurt.", "Der Kühlschrank hat jetzt Hausregeln."]
+    example:
+      sub: Frisch ins Büro geliefert statt lange gelagert.
+      cta: Team-Tasting anfragen
+      rows: [["", "Bitte beschriften!"], ["", "Wem gehört das? Seit März?"], ["", "Der Joghurt hat zurückgeschaut."]]
+      slides: ["Irgendwo ganz hinten steht noch eine Dose von Ostern.", "Frisches Mittagessen braucht kein Kühlschrankfach."]
+      voice: "Zettel eins: Bitte beschriften! Zettel zwei: Wem gehört das? Seit März? Zettel drei: Der Joghurt hat zurückgeschaut. Es geht auch frisch. Bella und Bona. Bald in Nürnberg."
+      caption: "Jedes Büro hat diesen einen Kühlschrank. Bella&Bona bringt bald auch in Nürnberg frisches Mittagessen direkt ins Büro. Zum Kennenlernen gibt es ein kostenloses Team-Tasting."
+      gist: Three increasingly desperate notes on a shared fridge.
+      hypothesis: Everyone who works in an office knows this fridge.
+  job_ad:
+    label: The shortened job ad
+    kind: contrast
+    hook_type: contrarian
+    persona: hr
+    colors: ["#FAF7EE", "#14231E", "#DCEB6E", "#E8573C", "#14231E"]
+    scene: "The benefits list of a job ad. Worn-out perks are crossed out by hand, lunch stays."
+    rows: {n: 4, a: 23, b: 0, spec: "4 lines [benefit, '']; the first three are crossed out, the last one is about lunch and stays"}
+    hooks: ["Ein Benefit bleibt übrig.", "Wir haben Ihre Stellenanzeige gekürzt.", "Den letzten Punkt merkt man täglich."]
+    example:
+      sub: Mittagessen, das im Büroalltag ankommt.
+      cta: Team-Tasting anfragen
+      rows: [["Obstkorb", ""], ["Tischkicker", ""], ["Flache Hierarchien", ""], ["Mittagessen fürs Team", ""]]
+      slides: ["Der Obstkorb hatte seine Zeit.", "Mittagessen gibt es an jedem Bürotag."]
+      voice: "Wir bieten: Obstkorb. Gestrichen. Tischkicker. Gestrichen. Flache Hierarchien. Na ja. Mittagessen fürs Team. Das bleibt. Bella und Bona. Bald in Nürnberg."
+      caption: "Obstkorb und Tischkicker stehen in jeder Anzeige. Mittagessen merkt man an jedem Bürotag. Bella&Bona startet bald in Nürnberg. Zum Kennenlernen gibt es ein kostenloses Team-Tasting."
+      gist: A job ad where only lunch survives the red pen.
+      hypothesis: HR writes these lists, so the joke is about their own work.
+  calendar:
+    label: The one meeting everyone accepts
+    kind: benefit-led
+    hook_type: pattern break
+    persona: hr
+    colors: ["#F6B62E", "#14231E", "#DCEB6E", "#14231E", "#FAF7EE"]
+    scene: "One office day in a calendar. Three pointless meetings and, in the third slot, lunch with everybody."
+    rows: {n: 4, a: 5, b: 26, spec: "4 lines [time such as '09:00', entry]; the third line is lunch at 12:00"}
+    hooks: ["Der einzige Termin, den alle annehmen.", "12 Uhr. Alle haben zugesagt.", "Dieser Termin könnte keine E-Mail sein."]
+    example:
+      sub: Ein guter Grund für den Bürotag.
+      cta: Team-Tasting anfragen
+      rows: [["09:00", "Status-Update"], ["10:00", "Update zum Status-Update"], ["12:00", "Mittagessen mit allen"], ["14:00", "Könnte eine E-Mail sein"]]
+      slides: ["Für das dritte Update kommt niemand gern ins Büro.", "Für ein gemeinsames Mittagessen schon eher."]
+      voice: "Neun Uhr: Status-Update. Zehn Uhr: Update zum Status-Update. Zwölf Uhr: Mittagessen mit allen. Alle haben zugesagt. Bella und Bona. Bald in Nürnberg."
+      caption: "Der beste Termin am Bürotag ist um zwölf. Bella&Bona bringt bald auch in Nürnberg Mittagessen ins Büro: einzeln bestellt, gemeinsam gegessen."
+      gist: A calendar where lunch is the only meeting people want.
+      hypothesis: It speaks to office attendance without promising numbers.
+  diary:
+    label: Diary of a reusable bowl
+    kind: storytelling
+    hook_type: storytelling
+    persona: procurement
+    colors: ["#C9B6E4", "#14231E", "#DCEB6E", "#14231E", "#FAF7EE"]
+    scene: "The handwritten diary of a reusable bowl with feelings, over one working day. It only says what a bowl can know."
+    rows: {n: 4, a: 5, b: 34, spec: "4 lines [time such as '08:10', diary entry in the voice of the bowl]"}
+    hooks: ["Tagebuch einer Mehrwegschale.", "Ich war heute Curry.", "Mein Leben als Schale."]
+    example:
+      sub: Frisches Mittagessen in Mehrweg, ins Büro geliefert.
+      cta: Team-Tasting anfragen
+      rows: [["08:10", "Frisch gespült. Fühle mich gut."], ["11:52", "Curry. Ich mag Curry."], ["12:20", "Bürotisch. Viel gelacht."], ["12:45", "Leer. Ein voller Erfolg."]]
+      slides: ["Gestern Pasta, heute Curry. Mein Beruf ist abwechslungsreich.", "Ich werde nicht weggeworfen. Ich werde gespült."]
+      voice: "Liebes Tagebuch. Acht Uhr zehn: Frisch gespült. Fühle mich gut. Kurz vor zwölf: Curry. Ich mag Curry. Später: Bürotisch. Viel gelacht. Dann: Leer. Ein voller Erfolg. Bella und Bona. Bald in Nürnberg."
+      caption: "Ein ganz normaler Tag im Leben einer Mehrwegschale. Bella&Bona liefert frisches Mittagessen in Mehrweg ins Büro. Bald auch in Nürnberg."
+      gist: A bowl writes a diary about its working day.
+      hypothesis: A character with a story is remembered longer than a claim.
+  weather:
+    label: Lunch break forecast
+    kind: contrast
+    hook_type: format parody
+    persona: workplace
+    colors: ["#9CCBEB", "#14231E", "#DCEB6E", "#14231E", "#FAF7EE"]
+    scene: "A weather forecast for the lunch break, Monday to Friday. Four bad days, then a sunny one because lunch comes to the office."
+    rows: {n: 5, a: 2, b: 30, spec: "5 lines [weekday 'Mo' to 'Fr', forecast]; the last one is good"}
+    hooks: ["Die Aussichten für Ihre Mittagspause.", "Mittags zieht ein Hungertief auf.", "Heiter bis hungrig."]
+    example:
+      sub: "Bald bei jedem Wetter: Mittagessen direkt ins Büro."
+      cta: Team-Tasting anfragen
+      rows: [["Mo", "Regen, Imbiss geschlossen"], ["Di", "Schlangen, stark zunehmend"], ["Mi", "Nebel im Pausenraum"], ["Do", "Vereinzelt Tütensuppe"], ["Fr", "Sonnig, Essen im Büro"]]
+      slides: ["Am Donnerstag vereinzelt Tütensuppe, sonst bewölkt.", "Aussicht auf frisches Mittagessen: bald auch in Nürnberg."]
+      voice: "Die Aussichten für Ihre Mittagspause. Montag Regen, der Imbiss hat geschlossen. Dienstag Schlangen, stark zunehmend. Donnerstag vereinzelt Tütensuppe. Und dann wird es sonnig. Bella und Bona. Bald in Nürnberg."
+      caption: "Vier Tage Tief, dann Sonne. Bella&Bona bringt bald auch in Nürnberg frisches Mittagessen direkt ins Büro, bei jedem Wetter."
+      gist: A weather forecast for the lunch break, with one sunny day.
+      hypothesis: A known format with the wrong topic stops the thumb.
+  list:
+    label: The order list, version 7
+    kind: pain-led
+    hook_type: recognition
+    persona: office_manager
+    colors: ["#17392F", "#FAF7EE", "#E8573C", "#DCEB6E", "#14231E"]
+    scene: "The spreadsheet in which one person collects everybody's lunch orders. The requests contradict each other. Departments only, no names."
+    rows: {n: 4, a: 12, b: 24, spec: "4 lines [department, request]; each makes the list a little worse"}
+    hooks: ["Essensliste_final_v7_NEU.xlsx", "Diese Tabelle hat Feierabend.", "Wer pflegt eigentlich die Essensliste?"]
+    example:
+      sub: Bald bestellt jeder selbst. Die Liste hat frei.
+      cta: Team-Tasting anfragen
+      rows: [["Vertrieb", "ohne Zwiebeln"], ["IT", "extra Zwiebeln"], ["Buchhaltung", "wie IT, aber ohne"], ["Leitung", "egal. Nein, doch nicht."]]
+      slides: ["Version 7 ist auch nicht die letzte.", "Jeder bestellt selbst. Niemand sammelt mehr ein."]
+      voice: "Essensliste, final, Version sieben, neu. Vertrieb: ohne Zwiebeln. IT: extra Zwiebeln. Buchhaltung: wie IT, aber ohne. Leitung: egal. Nein, doch nicht. Bald bestellt jeder selbst. Bella und Bona. Bald in Nürnberg."
+      caption: "Irgendjemand pflegt diese Liste. Bald muss das niemand mehr: Bei Bella&Bona bestellt jeder einzeln, geliefert wird gemeinsam. Bald auch in Nürnberg."
+      gist: The lunch order spreadsheet that got out of hand.
+      hypothesis: Office managers have made this file themselves.
+  weggla:
+    only_in: Nürnberg         # a local joke: not used for other cities
+    label: Drei im Weggla
+    kind: local
+    hook_type: local pride
+    persona: ceo
+    colors: ["#B92B27", "#FAF7EE", "#F6B62E", "#FAF7EE", "#14231E"]
+    scene: "Nuremberg's 'Drei im Weggla', three small sausages in a roll, drawn large. A respectful joke: great, but not every day."
+    rows: {n: 0, a: 0, b: 0, spec: "empty list, the picture has no text"}
+    hooks: ["Drei im Weggla. Jeden Tag?", "Nürnberg kann Bratwurst. Und Curry.", "Nichts gegen Drei im Weggla."]
+    example:
+      sub: Große Liebe. Für die anderen Tage gibt es rund 25 Gerichte pro Woche.
+      cta: Team-Tasting anfragen
+      rows: []
+      slides: ["Drei im Weggla sind unantastbar.", "Für alle anderen Tage: Curry, Pasta, Salat."]
+      voice: "Drei im Weggla. Große Liebe. Aber jeden Tag? Für die anderen Tage gibt es bald Curry, Pasta und Salat. Direkt ins Büro. Bella und Bona. Bald in Nürnberg."
+      caption: "Drei im Weggla bleiben Drei im Weggla. Für alle anderen Mittage startet Bella&Bona bald in Nürnberg, mit rund 25 Gerichten pro Woche."
+      gist: A respectful joke about Nuremberg's famous sausages in a roll.
+      hypothesis: Local details show that this is not a national campaign.

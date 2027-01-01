@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ads</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%238e2157'/><circle cx='16' cy='16' r='8' fill='white'/></svg>">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="crm.css"><link rel="stylesheet" href="ads.css">
+</head>
+<body class="crm ads">
+<aside class="glass side">
+  <nav class="pages" aria-label="Pages"><a id="back" href="./">← Map</a><a href="ads.html" aria-current="page">Ads</a><a href="crm.html">CRM</a><a href="lunch-check-setup.html">Inbound</a></nav>
+  <h1>Which ad should run?</h1>
+  <form id="brief">
+    <div id="basis" class="basis" hidden></div>
+    <div><b id="q1" class="ask">How many ads?</b><div id="count" class="seg" role="radiogroup" aria-labelledby="q1"></div></div>
+    <div><b id="q2" class="ask">Images, videos or both?</b><div id="media" class="seg" role="radiogroup" aria-labelledby="q2">
+      <label><input type="radio" name="media" value="image"><span>Images</span></label><label><input type="radio" name="media" value="video"><span>Videos</span></label><label><input type="radio" name="media" value="both" checked><span>Both</span></label></div></div>
+    <label>City<select id="town"></select></label>
+    <label>Your idea <small>optional</small><textarea id="idea" rows="3" maxlength="600" placeholder="For example: invite HR teams to a tasting in February"></textarea></label>
+    <label>For whom<select id="persona"></select></label>
+    <label>Angle<select id="angle"></select></label>
+    <label>Hook to build on <small>optional</small><input id="hook" maxlength="120" placeholder="For example: 12 Uhr. Alle haben zugesagt."></label>
+    <button class="main" id="make" type="submit">Create new ads</button>
+  </form>
+  <button id="batch" class="second" type="button">Make a batch of 30</button>
+  <p class="safe">Ads are saved as files. Nothing is published.</p>
+  <div><h2 class="small">Earlier rounds</h2><ul id="companies"></ul></div>
+</aside>
+<main id="work">
+  <div class="tabs" role="tablist"><button id="t-options" type="button" role="tab">Options</button><button id="t-chosen" type="button" role="tab">Chosen ads</button><button id="t-results" type="button" role="tab">Results</button></div>
+  <div id="view"></div>
+</main>
+<div id="bar" class="glass" hidden></div>
+<dialog id="editor"></dialog>
+<dialog id="viewer" aria-label="Ad in large"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="outreach.js"></script><script src="ads.js"></script>
+</body>
+</html>
